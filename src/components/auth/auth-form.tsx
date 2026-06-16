@@ -1,10 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { registerUser } from "@/actions/auth";
 import { ROUTES } from "@/constants/routes";
 
 type Mode = "login" | "register" | "forgot";
@@ -15,16 +19,60 @@ const COPY: Record<Mode, { title: string; subtitle: string; cta: string }> = {
   forgot: { title: "Reset password", subtitle: "We'll email you a reset link", cta: "Send reset link" },
 };
 
-/**
- * Stage A authentication UI. Submit is a placeholder; Stage B wires these to
- * Auth.js credential sign-in / a register server action.
- */
+const emailEnabled = process.env.NEXT_PUBLIC_AUTH_EMAIL_ENABLED === "true";
+
 export function AuthForm({ mode }: { mode: Mode }) {
   const copy = COPY[mode];
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
 
-  const onSubmit = (e: React.FormEvent) => {
+  const callbackUrl = () =>
+    (typeof window !== "undefined" &&
+      new URLSearchParams(window.location.search).get("callbackUrl")) ||
+    ROUTES.home;
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    toast.info("Authentication is wired up in the backend stage.");
+    const form = new FormData(e.currentTarget);
+    const email = String(form.get("email") ?? "");
+    const password = String(form.get("password") ?? "");
+    const name = String(form.get("name") ?? "");
+
+    setPending(true);
+    try {
+      if (mode === "forgot") {
+        toast[emailEnabled ? "success" : "info"](
+          emailEnabled
+            ? "If that email exists, a reset link is on its way."
+            : "Password reset email is disabled in this environment.",
+        );
+        return;
+      }
+
+      if (mode === "register") {
+        const res = await registerUser({ name, email, password });
+        if (res.error) {
+          toast.error(res.error);
+          return;
+        }
+        toast.success("Account created — signing you in…");
+      }
+
+      const result = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        toast.error("Invalid email or password");
+        return;
+      }
+      router.push(callbackUrl());
+      router.refresh();
+    } finally {
+      setPending(false);
+    }
   };
 
   return (
@@ -59,12 +107,21 @@ export function AuthForm({ mode }: { mode: Mode }) {
               type="password"
               autoComplete={mode === "login" ? "current-password" : "new-password"}
               required
+              minLength={mode === "register" ? 8 : undefined}
               className="mt-1.5"
             />
           </div>
         )}
-        <Button type="submit" className="w-full">{copy.cta}</Button>
+        <Button type="submit" className="w-full" disabled={pending}>
+          {pending ? "Please wait…" : copy.cta}
+        </Button>
       </form>
+
+      {mode === "login" && (
+        <p className="mt-4 rounded-lg bg-muted/60 p-3 text-center text-xs text-muted-foreground">
+          Demo: <span className="font-medium">user@shopeasy.com</span> / user1234
+        </p>
+      )}
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {mode === "login" ? (

@@ -33,6 +33,9 @@ export interface CartItem extends Product {
 /** UI-level category filter — includes the synthetic "all" and "fashion" buckets. */
 export type CategoryFilter = "all" | "fashion" | ProductCategory;
 
+/** Authentication role (mirrors the Prisma `Role` enum; string-typed for edge). */
+export type AppRole = "USER" | "ADMIN";
+
 /** Derived pricing for a product (deterministic, see utils/pricing.ts). */
 export interface ProductPricing {
   /** The price the customer pays (the catalog price). */

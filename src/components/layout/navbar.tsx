@@ -6,10 +6,14 @@ import { NAV_LINKS, ROUTES } from "@/constants/routes";
 import { SearchBar } from "./search-bar";
 import { CartBadge } from "./cart-badge";
 import { MobileNav } from "./mobile-nav";
+import { UserMenu } from "./user-menu";
 import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
 
 /** Sticky storefront header: brand, search, nav, account, cart, mobile menu. */
-export function Navbar() {
+export async function Navbar() {
+  const session = await auth();
+  const user = session?.user;
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
       <div className="container-app flex h-[var(--header-height)] items-center gap-3">
@@ -41,11 +45,15 @@ export function Navbar() {
               <Link href={link.href}>{link.label}</Link>
             </Button>
           ))}
-          <Button asChild variant="ghost" size="icon" aria-label="Account">
-            <Link href={ROUTES.login}>
-              <User className="size-5" />
-            </Link>
-          </Button>
+          {user ? (
+            <UserMenu name={user.name} email={user.email} role={user.role} />
+          ) : (
+            <Button asChild variant="ghost" size="icon" aria-label="Sign in">
+              <Link href={ROUTES.login}>
+                <User className="size-5" />
+              </Link>
+            </Button>
+          )}
           <CartBadge />
         </nav>
 

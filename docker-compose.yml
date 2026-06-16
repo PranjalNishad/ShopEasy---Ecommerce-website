@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: shopeasy-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shopeasy
+      POSTGRES_PASSWORD: shopeasy
+      POSTGRES_DB: shopeasy
+    ports:
+      - "5432:5432"
+    volumes:
+      - shopeasy-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopeasy -d shopeasy"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  shopeasy-pgdata:
