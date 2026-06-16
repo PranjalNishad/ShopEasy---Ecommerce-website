@@ -5,7 +5,11 @@
 export const SITE = {
   name: "ShopEasy",
   tagline: "Your Shopping Partner",
-  description: "Discover quality products at unbeatable prices.",
+  description:
+    "Discover quality products at unbeatable prices. Shop electronics, fashion and more with confidence.",
+  /** Public base URL — override via NEXT_PUBLIC_SITE_URL in production. */
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  ogImage: "/og.png",
   currency: "USD",
   locale: "en-US",
   /** Free shipping is offered above this subtotal (in currency units). */
