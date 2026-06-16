@@ -1,32 +1,31 @@
 {
-  "name": "ecommerce-store",
+  "name": "shopeasy",
   "private": true,
   "version": "0.0.0",
-  "type": "module",
+  "workspaces": ["frontend", "backend"],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview"
+    "dev": "cd frontend && bun run dev",
+    "build": "bun run db:generate && cd frontend && bun run build",
+    "start": "cd frontend && bun run start",
+    "lint": "cd frontend && bun run lint",
+    "typecheck": "cd backend && bun run typecheck && cd ../frontend && bun run typecheck",
+    "postinstall": "bun run db:generate",
+    "db:generate": "prisma generate --schema backend/prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema backend/prisma/schema.prisma",
+    "db:reset": "prisma migrate reset --schema backend/prisma/schema.prisma",
+    "db:seed": "bun run backend/prisma/seed.ts",
+    "db:studio": "prisma studio --schema backend/prisma/schema.prisma"
   },
-  "dependencies": {
-    "@tailwindcss/vite": "^4.2.4",
-    "axios": "^1.12.2",
-    "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+  "prisma": {
+    "seed": "bun run backend/prisma/seed.ts"
   },
   "devDependencies": {
-    "@eslint/js": "^9.36.0",
-    "@types/react": "^19.1.13",
-    "@types/react-dom": "^19.1.9",
-    "@vitejs/plugin-react": "^5.0.3",
-    "autoprefixer": "^10.5.0",
-    "eslint": "^9.36.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
-    "eslint-plugin-react-refresh": "^0.4.20",
-    "globals": "^16.4.0",
-    "postcss": "^8.5.10",
-    "tailwindcss": "^4.2.4",
-    "vite": "^7.1.7"
-  }
+    "prisma": "^6.16.0"
+  },
+  "trustedDependencies": [
+    "@prisma/client",
+    "@prisma/engines",
+    "prisma",
+    "unrs-resolver"
+  ]
 }
