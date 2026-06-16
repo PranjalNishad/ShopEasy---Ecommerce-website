@@ -1,0 +1,6 @@
+{
+  "//": "Monorepo root. No sources live here — each workspace has its own tsconfig (frontend/tsconfig.json, backend/tsconfig.json). This file just gives the editor a valid, type-free root project so it resolves per-folder configs instead of an inferred one.",
+  "files": [],
+  "include": [],
+  "exclude": ["node_modules", "**/node_modules", "**/.next", "**/dist"]
+}
