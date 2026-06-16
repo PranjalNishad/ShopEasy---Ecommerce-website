@@ -3,8 +3,6 @@ import Link from "next/link";
 import { Heart } from "lucide-react";
 import type { Product } from "@/types";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Price } from "@/components/common/price";
 import { ProductRating } from "./product-rating";
 import { AddToCartButton } from "./add-to-cart-button";
@@ -13,62 +11,63 @@ import { truncate } from "@/lib/filter";
 import { ROUTES } from "@/constants/routes";
 import { APP_CONFIG } from "@/constants/config";
 
-/** Product tile. Server-rendered; the add-to-cart action is a client island. */
+/** Product tile (Flipkart/Meesho style). Add-to-cart is a client island. */
 export function ProductCard({ product }: { product: Product }) {
   const { discountPercent } = getPricing(product);
   const href = ROUTES.productDetail(product.id);
 
   return (
-    <Card className="group flex h-full flex-col gap-0 overflow-hidden p-0 transition-shadow hover:shadow-[var(--shadow-lg)]">
+    <Card className="group flex h-full flex-col gap-0 overflow-hidden rounded-xl p-0 transition-all duration-200 hover:-translate-y-1 hover:shadow-[var(--shadow-lg)]">
       <Link
         href={href}
-        className="relative block aspect-[4/3] overflow-hidden bg-muted"
+        className="relative block aspect-square overflow-hidden bg-white"
         aria-label={`View ${product.title}`}
       >
         <Image
           src={product.image}
           alt={product.title}
           fill
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-          className="object-contain p-4 transition-transform duration-300 group-hover:scale-105"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-contain p-5 transition-transform duration-300 group-hover:scale-105"
         />
-        <div className="pointer-events-none absolute inset-x-3 top-3 flex justify-between">
-          <Badge variant="secondary" className="capitalize">
-            {product.category}
-          </Badge>
-          <Badge variant="destructive">-{discountPercent}%</Badge>
-        </div>
+        <span className="absolute left-0 top-3 rounded-r-full bg-rose-500 py-1 pl-2.5 pr-3 text-xs font-bold text-white shadow-sm">
+          {discountPercent}% OFF
+        </span>
+        <button
+          type="button"
+          aria-label="Add to wishlist"
+          className="absolute right-2.5 top-2.5 grid size-8 place-items-center rounded-full bg-white/90 text-foreground shadow-sm backdrop-blur transition-colors hover:text-rose-500"
+        >
+          <Heart className="size-4" />
+        </button>
       </Link>
 
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex flex-1 flex-col p-3.5">
+        <p className="mb-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          {product.category}
+        </p>
         <Link
           href={href}
-          className="line-clamp-2 font-semibold leading-snug hover:text-primary"
+          className="line-clamp-2 text-sm font-semibold leading-snug hover:text-primary"
         >
-          {product.title}
+          {truncate(product.title, APP_CONFIG.cardDescriptionLimit)}
         </Link>
-        <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-          {truncate(product.description, APP_CONFIG.cardDescriptionLimit)}
-        </p>
 
         <ProductRating
           value={product.rating.rate}
           count={product.rating.count}
-          className="mt-3"
+          variant="pill"
+          className="mt-2"
         />
 
-        <Price product={product} className="mt-3" />
+        <Price product={product} layout="inline" size="md" className="mt-2.5" />
 
-        <div className="mt-auto flex items-center gap-2 pt-4">
-          <AddToCartButton product={product} className="flex-1" />
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Add to wishlist"
-            className="shrink-0"
-          >
-            <Heart className="size-4" />
-          </Button>
+        <p className="mt-1 text-xs font-semibold text-emerald-600">
+          Free Delivery
+        </p>
+
+        <div className="mt-auto pt-3.5">
+          <AddToCartButton product={product} className="w-full" />
         </div>
       </div>
     </Card>

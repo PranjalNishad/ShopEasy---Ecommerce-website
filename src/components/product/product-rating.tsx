@@ -7,15 +7,37 @@ interface ProductRatingProps {
   count?: number;
   size?: number;
   className?: string;
+  /** "stars" = five-star row; "pill" = Flipkart-style green rating chip. */
+  variant?: "stars" | "pill";
 }
 
-/** Five-star rating display with optional review count. */
+/** Product rating display — star row or compact green pill + review count. */
 export function ProductRating({
   value,
   count,
   size = 16,
   className,
+  variant = "stars",
 }: ProductRatingProps) {
+  if (variant === "pill") {
+    return (
+      <div
+        className={cn("flex items-center gap-2", className)}
+        aria-label={`Rated ${value} out of 5`}
+      >
+        <span className="inline-flex items-center gap-1 rounded bg-emerald-600 px-1.5 py-0.5 text-xs font-bold text-white">
+          {value.toFixed(1)}
+          <Star className="size-3 fill-white" aria-hidden="true" />
+        </span>
+        {typeof count === "number" && (
+          <span className="text-xs font-medium text-muted-foreground">
+            ({formatCount(count)})
+          </span>
+        )}
+      </div>
+    );
+  }
+
   const rounded = Math.round(value);
   return (
     <div

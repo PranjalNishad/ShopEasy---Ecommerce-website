@@ -125,7 +125,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <div className="mt-16">
           <Separator className="mb-8" />
           <h2 className="mb-6 text-xl font-bold">You may also like</h2>
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
