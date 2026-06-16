@@ -29,11 +29,14 @@ Demo: `admin@shopeasy.com / admin1234` · `user@shopeasy.com / user1234`
 - [Setup](docs/setup.md) · [Architecture](docs/architecture.md) ·
   [Database](docs/database.md) · [API](docs/api.md) · [Deployment](docs/deployment.md)
 
-## Project layout
-`src/app` (routes + `app/api`) · `src/components` · `src/hooks` · `src/store` ·
-`src/providers` · `src/lib` (shared helpers) · **`src/server`** (backend: db, auth,
-data access, validators, actions) · `prisma` (schema, migrations, seed). See
-[architecture](docs/architecture.md) for the frontend/backend split.
+## Project layout (bun-workspace monorepo)
+- **`frontend/`** — the Next.js app (`src/app`, `components`, `hooks`, `store`,
+  `providers`, and `src/server` for Next-coupled Auth.js + server actions).
+- **`backend/`** — `@shopeasy/backend`: Prisma + data access + domain types +
+  validators + Cloudinary, plus `prisma/` (schema, migrations, seed).
+
+`frontend` depends on `backend` (`workspace:*`); it's still one Next.js deployment.
+See [architecture](docs/architecture.md) for the full split and rationale.
 
 ## Scripts
 `bun dev` · `bun run build` · `bun start` · `bun run typecheck` · `bun run lint` ·

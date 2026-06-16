@@ -19,36 +19,44 @@ boundary so each side is easy to find and reason about.
 | Media | Cloudinary (optional, env-gated) |
 | Runtime / PM | Bun |
 
-## Frontend ⇄ Backend separation
+## Frontend ⇄ Backend separation (bun-workspace monorepo)
+
+Two top-level packages, one deployable Next.js app. `frontend` depends on `backend`
+(`@shopeasy/backend`, `workspace:*`); Next compiles it via `transpilePackages`.
 
 ```
-src/
-  app/            FRONTEND — routes, pages, layouts (RSC) + app/api HTTP layer
-  components/     FRONTEND — UI (ui/ = shadcn, plus product/cart/checkout/admin/layout)
-  hooks/          FRONTEND — client hooks (use-cart, use-debounce)
-  store/          FRONTEND — Zustand stores
-  providers/      FRONTEND — React context providers
-  constants/      SHARED   — routes, categories, design tokens, config
-  config/         SHARED   — site branding
-  lib/            SHARED   — pure helpers (pricing, format, filter, slug, cn) — no I/O
-  types/          SHARED   — domain + auth types
+backend/                    @shopeasy/backend — framework-agnostic data + domain
+  prisma/                   schema, migrations, seed, products.json
+  src/
+    db.ts                   Prisma client singleton
+    products.ts             product data access (Prisma)
+    cloudinary.ts           image upload
+    categories.ts           category taxonomy (query matchers)
+    filter.ts  pricing.ts  slug.ts   domain helpers
+    types.ts                domain types (Product, CartItem, AppRole, …)
+    validators/             Zod schemas (auth, product, order, review)
+  package.json (subpath exports: @shopeasy/backend/db, /products, /validators/*, …)
 
-  server/         BACKEND  — all server-only code, never imported by client bundles
-    db.ts             Prisma client singleton
-    auth.ts           Auth.js full config (Node)
-    auth.config.ts    Auth.js edge-safe config (middleware)
-    session.ts        getCurrentUser / isAdmin helpers
-    products.ts       product data access (Prisma)
-    cloudinary.ts     image upload
-    validators/       Zod schemas (auth, product, order, review)
-    actions/          server actions (auth, product, order, review)
+frontend/                   shopeasy-web — the Next.js app
+  next.config.ts  tsconfig.json  .eslintrc.json  components.json  public/
+  src/
+    app/                    routes, layouts (RSC) + app/api HTTP layer
+    components/ hooks/ store/ providers/   UI + client state
+    server/                 Next-COUPLED server code:
+      auth.ts auth.config.ts session.ts   Auth.js (full + edge) + helpers
+      actions/              server actions (auth, product, order, review)
+    lib/                    presentation helpers (format, cn=utils)
+    constants/ config/ types/   routes, design tokens, branding, next-auth augmentation
+    middleware.ts
 
-prisma/           BACKEND — schema, migrations, seed
+(root) package.json (workspaces) · docker-compose.yml · docs/ · .env
 ```
 
-`src/server/*` modules use `import "server-only"` (or are server actions / Route
-Handlers), so they can never leak into a client bundle. The thin handlers in
-`app/api/*` are the public HTTP surface and simply delegate to `src/server`.
+**Why this split:** Auth.js, server actions (`"use server"`), and Route Handlers are
+Next-coupled, so they stay in `frontend/src/server`. Everything framework-agnostic —
+Prisma, data access, domain types, validation, media — lives in `backend`. The thin
+handlers in `frontend/app/api/*` are the public HTTP surface and delegate to `backend`.
+`backend` never imports from `frontend` (no circular dependency).
 
 ## Request flow
 

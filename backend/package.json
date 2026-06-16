@@ -1,0 +1,36 @@
+{
+  "name": "@shopeasy/backend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./db": "./src/db.ts",
+    "./products": "./src/products.ts",
+    "./cloudinary": "./src/cloudinary.ts",
+    "./types": "./src/types.ts",
+    "./categories": "./src/categories.ts",
+    "./filter": "./src/filter.ts",
+    "./pricing": "./src/pricing.ts",
+    "./slug": "./src/slug.ts",
+    "./validators/auth": "./src/validators/auth.ts",
+    "./validators/order": "./src/validators/order.ts",
+    "./validators/review": "./src/validators/review.ts",
+    "./validators/product": "./src/validators/product.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.16.0",
+    "bcryptjs": "^3.0.3",
+    "cloudinary": "^2.10.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
+    "@types/node": "^25.9.3",
+    "prisma": "^6.16.0",
+    "typescript": "^6.0.3"
+  }
+}
