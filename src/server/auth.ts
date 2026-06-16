@@ -2,9 +2,9 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
-import { db } from "@/lib/db";
-import { authConfig } from "@/auth.config";
-import { loginSchema } from "@/lib/validators/auth";
+import { db } from "@/server/db";
+import { authConfig } from "@/server/auth.config";
+import { loginSchema } from "@/server/validators/auth";
 
 /**
  * Full Auth.js setup (Node runtime). Credentials provider verifies bcrypt

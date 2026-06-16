@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { registerUser } from "@/actions/auth";
+import { registerUser } from "@/server/actions/auth";
 import { ROUTES } from "@/constants/routes";
 
 type Mode = "login" | "register" | "forgot";

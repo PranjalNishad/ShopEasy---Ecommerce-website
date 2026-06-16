@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Hero } from "@/components/home/hero";
 import { ProductGrid } from "@/components/product/product-grid";
 import { Button } from "@/components/ui/button";
-import { getProducts } from "@/lib/products";
+import { getProducts } from "@/server/products";
 import { ROUTES } from "@/constants/routes";
 
 export default async function HomePage() {

@@ -1,16 +1,17 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/config/site";
-import { getAllProductIds } from "@/lib/products";
+import { getAllProductIds } from "@/server/products";
 import { ROUTES } from "@/constants/routes";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE.url;
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${base}${ROUTES.home}`, changeFrequency: "daily", priority: 1 },
     { url: `${base}${ROUTES.products}`, changeFrequency: "daily", priority: 0.9 },
   ];
 
-  const productRoutes: MetadataRoute.Sitemap = getAllProductIds().map((id) => ({
+  const ids = await getAllProductIds();
+  const productRoutes: MetadataRoute.Sitemap = ids.map((id) => ({
     url: `${base}${ROUTES.productDetail(id)}`,
     changeFrequency: "weekly",
     priority: 0.7,

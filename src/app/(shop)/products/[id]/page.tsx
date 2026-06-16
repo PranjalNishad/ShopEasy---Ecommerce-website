@@ -3,12 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Truck, RotateCcw, ShieldCheck } from "lucide-react";
-import { getAllProductIds, getProductById, getRelatedProducts } from "@/lib/products";
+import { getAllProductIds, getProductById, getRelatedProducts } from "@/server/products";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Price } from "@/components/common/price";
 import { ProductRating } from "@/components/product/product-rating";
 import { ProductActions } from "@/components/product/product-actions";
+import { ProductReviews } from "@/components/product/product-reviews";
 import { ProductCard } from "@/components/product/product-card";
 import { SITE } from "@/config/site";
 import { ROUTES } from "@/constants/routes";
@@ -18,8 +19,9 @@ interface ProductPageProps {
 }
 
 /** Pre-render every product page at build time. */
-export function generateStaticParams() {
-  return getAllProductIds().map((id) => ({ id: String(id) }));
+export async function generateStaticParams() {
+  const ids = await getAllProductIds();
+  return ids.map((id) => ({ id: String(id) }));
 }
 
 export async function generateMetadata({
@@ -119,6 +121,11 @@ export default async function ProductPage({ params }: ProductPageProps) {
             ))}
           </ul>
         </div>
+      </div>
+
+      <div className="mt-16">
+        <Separator className="mb-8" />
+        <ProductReviews productId={product.id} />
       </div>
 
       {related.length > 0 && (

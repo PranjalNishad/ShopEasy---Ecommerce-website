@@ -1,8 +1,8 @@
 "use server";
 
 import bcrypt from "bcryptjs";
-import { db } from "@/lib/db";
-import { registerSchema } from "@/lib/validators/auth";
+import { db } from "@/server/db";
+import { registerSchema } from "@/server/validators/auth";
 
 export interface ActionResult {
   success?: boolean;

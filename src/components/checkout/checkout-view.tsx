@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { toast } from "sonner";
+import { placeOrder } from "@/server/actions/order";
 import { useCart, useHasMounted } from "@/hooks/use-cart";
 import { CartSummary } from "@/components/cart/cart-summary";
 import { EmptyState } from "@/components/common/empty-state";
@@ -29,6 +31,7 @@ const FIELDS = [
 export function CheckoutView() {
   const mounted = useHasMounted();
   const router = useRouter();
+  const { status } = useSession();
   const { items, totals, clear } = useCart();
   const [submitting, setSubmitting] = useState(false);
 
@@ -50,15 +53,30 @@ export function CheckoutView() {
     );
   }
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (status !== "authenticated") {
+      toast.info("Please sign in to complete your order.");
+      router.push(`${ROUTES.login}?callbackUrl=${ROUTES.checkout}`);
+      return;
+    }
+
     setSubmitting(true);
-    // Stage B: replace with placeOrder() server action.
-    setTimeout(() => {
+    try {
+      const res = await placeOrder({
+        items: items.map((i) => ({ productId: i.id, quantity: i.quantity })),
+      });
+      if (res.error) {
+        toast.error(res.error);
+        return;
+      }
       clear();
-      toast.success("Order placed! (demo)");
-      router.push(ROUTES.home);
-    }, 600);
+      toast.success("Order placed successfully!");
+      router.push(ROUTES.orders);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (

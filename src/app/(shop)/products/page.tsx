@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ProductGrid } from "@/components/product/product-grid";
 import { CategoryFilterBar } from "@/components/product/category-filter";
 import { Badge } from "@/components/ui/badge";
-import { getProducts } from "@/lib/products";
+import { getProducts } from "@/server/products";
 import { CATEGORIES, getCategory } from "@/constants/categories";
 import type { CategoryFilter } from "@/types";
 
