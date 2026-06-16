@@ -5,6 +5,7 @@
   "workspaces": ["frontend", "backend"],
   "scripts": {
     "dev": "cd frontend && bun run dev",
+    "dev:https": "cd frontend && bun run dev:https",
     "build": "bun run db:generate && cd frontend && bun run build",
     "start": "cd frontend && bun run start",
     "lint": "cd frontend && bun run lint",
