@@ -37,6 +37,9 @@ yarn-error.log*
 .vercel
 .turbo
 
+# generated docs / binaries
+*.pdf
+
 # editor
 .vscode/*
 !.vscode/extensions.json
