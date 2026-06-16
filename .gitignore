@@ -18,6 +18,9 @@ next-env.d.ts
 # misc
 .DS_Store
 *.pem
+*.key
+*.crt
+/certificates
 
 # debug
 npm-debug.log*
@@ -25,9 +28,14 @@ yarn-debug.log*
 yarn-error.log*
 *.log
 
-# local env files
+# secrets / env — ignore every variant, keep only the example
 .env
-.env*.local
+.env.*
+!.env.example
+
+# deploy / tooling caches
+.vercel
+.turbo
 
 # editor
 .vscode/*

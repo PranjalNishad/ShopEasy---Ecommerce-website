@@ -4,12 +4,21 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerUser } from "@/server/actions/auth";
 import { ROUTES } from "@/constants/routes";
+
+/** Only allow same-origin relative paths as a post-login redirect target. */
+function safeCallbackUrl(raw: string | null): string {
+  if (!raw) return ROUTES.home;
+  // Must be a root-relative path and not a protocol-relative ("//host") URL.
+  if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  return ROUTES.home;
+}
 
 type Mode = "login" | "register" | "forgot";
 
@@ -25,11 +34,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const copy = COPY[mode];
   const router = useRouter();
   const [pending, setPending] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const callbackUrl = () =>
-    (typeof window !== "undefined" &&
-      new URLSearchParams(window.location.search).get("callbackUrl")) ||
-    ROUTES.home;
+    safeCallbackUrl(
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("callbackUrl")
+        : null,
+    );
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -101,15 +113,26 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 </Link>
               )}
             </div>
-            <Input
-              id="password"
-              name="password"
-              type="password"
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              required
-              minLength={mode === "register" ? 8 : undefined}
-              className="mt-1.5"
-            />
+            <div className="relative mt-1.5">
+              <Input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                required
+                minLength={mode === "register" ? 8 : undefined}
+                className="pr-10"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+              </button>
+            </div>
           </div>
         )}
         <Button type="submit" className="w-full" disabled={pending}>

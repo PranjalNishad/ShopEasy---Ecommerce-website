@@ -20,6 +20,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "No file provided" }, { status: 400 });
   }
 
+  const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+  if (!file.type.startsWith("image/")) {
+    return NextResponse.json({ error: "File must be an image" }, { status: 400 });
+  }
+  if (file.size > MAX_BYTES) {
+    return NextResponse.json({ error: "Image must be 5MB or smaller" }, { status: 400 });
+  }
+
   const buffer = Buffer.from(await file.arrayBuffer());
   try {
     const url = await uploadImage(buffer);

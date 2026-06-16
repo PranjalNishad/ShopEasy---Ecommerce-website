@@ -78,7 +78,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
     <section className="container-app py-10">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        // Escape "<" so product fields can't break out of the <script> tag (XSS).
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
 
       <nav className="mb-6 text-sm text-muted-foreground" aria-label="Breadcrumb">
