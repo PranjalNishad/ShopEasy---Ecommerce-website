@@ -9,9 +9,10 @@ import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/common/empty-state";
 import { formatPrice } from "@/lib/format";
 import { ROUTES } from "@/constants/routes";
+import { ORDERS } from "@/constants/account.data";
 
 export const metadata: Metadata = {
-  title: "Your Orders",
+  title: ORDERS.pageTitle,
   robots: { index: false, follow: false },
 };
 
@@ -33,16 +34,16 @@ export default async function OrdersPage() {
 
   return (
     <section className="container-app max-w-3xl py-10">
-      <h1 className="mb-6 text-2xl font-bold sm:text-3xl">Your Orders</h1>
+      <h1 className="mb-6 text-2xl font-bold sm:text-3xl">{ORDERS.heading}</h1>
 
       {orders.length === 0 ? (
         <EmptyState
           icon={<Package className="size-7" />}
-          title="No orders yet"
-          description="When you place an order it will appear here."
+          title={ORDERS.empty.title}
+          description={ORDERS.empty.description}
           action={
             <Button asChild>
-              <Link href={ROUTES.products}>Start shopping</Link>
+              <Link href={ROUTES.products}>{ORDERS.empty.cta}</Link>
             </Button>
           }
         />
@@ -53,7 +54,8 @@ export default async function OrdersPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
                 <div>
                   <p className="font-semibold">
-                    Order #{order.id.slice(-8).toUpperCase()}
+                    {ORDERS.orderPrefix}
+                    {order.id.slice(-8).toUpperCase()}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {order.createdAt.toLocaleDateString()} ·{" "}
@@ -82,7 +84,8 @@ export default async function OrdersPage() {
                         {item.product.title}
                       </Link>
                       <p className="text-xs text-muted-foreground">
-                        Qty {item.quantity} · {formatPrice(Number(item.price))}
+                        {ORDERS.qtyLabel} {item.quantity} ·{" "}
+                        {formatPrice(Number(item.price))}
                       </p>
                     </div>
                   </li>

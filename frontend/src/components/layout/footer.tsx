@@ -1,9 +1,10 @@
 import Link from "next/link";
-import type { SVGProps } from "react";
+import type { ComponentType, SVGProps } from "react";
 import { ShoppingBag, Truck, ShieldCheck, RotateCcw, Mail, MapPin } from "lucide-react";
 import { SITE } from "@/config/site";
 import { CATEGORIES } from "@shopeasy/backend/categories";
 import { ROUTES } from "@/constants/routes";
+import { FOOTER } from "@/constants/footer.data";
 
 /* Inline brand glyphs (lucide 1.x dropped brand icons). */
 function FacebookIcon(props: SVGProps<SVGSVGElement>) {
@@ -37,35 +38,20 @@ function YoutubeIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-const PERKS = [
-  { icon: Truck, label: "Free Shipping", sub: "On all orders" },
-  { icon: ShieldCheck, label: "Secure Payment", sub: "100% protected" },
-  { icon: RotateCcw, label: "Easy Returns", sub: "30-day policy" },
-];
+type Glyph = ComponentType<SVGProps<SVGSVGElement>>;
+
+/** Resolves perk icon names from footer.data.ts to lucide components. */
+const PERK_ICONS: Record<string, Glyph> = { Truck, ShieldCheck, RotateCcw };
+
+/** Resolves social glyph keys from footer.data.ts to inline brand icons. */
+const SOCIAL_ICONS: Record<string, Glyph> = {
+  facebook: FacebookIcon,
+  instagram: InstagramIcon,
+  x: XIcon,
+  youtube: YoutubeIcon,
+};
 
 const SHOP = CATEGORIES.filter((c) => c.value !== "all");
-
-const COLUMNS = [
-  {
-    title: "About",
-    links: ["Contact Us", "About Us", "Careers", "Stories", "Press"],
-  },
-  {
-    title: "Help",
-    links: ["Payments", "Shipping", "Cancellation & Returns", "FAQ"],
-  },
-  {
-    title: "Policy",
-    links: ["Return Policy", "Terms of Use", "Security", "Privacy", "Sitemap"],
-  },
-];
-
-const SOCIAL = [
-  { icon: FacebookIcon, label: "Facebook" },
-  { icon: InstagramIcon, label: "Instagram" },
-  { icon: XIcon, label: "X" },
-  { icon: YoutubeIcon, label: "YouTube" },
-];
 
 export function Footer() {
   return (
@@ -73,17 +59,20 @@ export function Footer() {
       {/* Trust strip (light) */}
       <div className="border-y bg-card">
         <ul className="container-app grid grid-cols-1 gap-4 py-6 sm:grid-cols-3">
-          {PERKS.map(({ icon: Icon, label, sub }) => (
-            <li key={label} className="flex items-center gap-3">
-              <span className="grid size-11 place-items-center rounded-full bg-primary/10 text-primary">
-                <Icon className="size-5" />
-              </span>
-              <span>
-                <span className="block font-semibold">{label}</span>
-                <span className="block text-sm text-muted-foreground">{sub}</span>
-              </span>
-            </li>
-          ))}
+          {FOOTER.perks.map(({ icon, label, sub }) => {
+            const Icon = PERK_ICONS[icon];
+            return (
+              <li key={label} className="flex items-center gap-3">
+                <span className="grid size-11 place-items-center rounded-full bg-primary/10 text-primary">
+                  <Icon className="size-5" />
+                </span>
+                <span>
+                  <span className="block font-semibold">{label}</span>
+                  <span className="block text-sm text-muted-foreground">{sub}</span>
+                </span>
+              </li>
+            );
+          })}
         </ul>
       </div>
 
@@ -103,16 +92,16 @@ export function Footer() {
             </p>
             <div className="mt-4 space-y-2 text-sm text-slate-400">
               <p className="flex items-center gap-2">
-                <Mail className="size-4" /> support@shopeasy.com
+                <Mail className="size-4" /> {FOOTER.contact.email}
               </p>
               <p className="flex items-start gap-2">
                 <MapPin className="mt-0.5 size-4 shrink-0" />
-                ShopEasy HQ, Bengaluru, India
+                {FOOTER.contact.address}
               </p>
             </div>
           </div>
 
-          {COLUMNS.map((col) => (
+          {FOOTER.columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
               <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 {col.title}
@@ -156,20 +145,23 @@ export function Footer() {
             </p>
 
             <div className="flex items-center gap-3">
-              {SOCIAL.map(({ icon: Icon, label }) => (
-                <a
-                  key={label}
-                  href="#"
-                  aria-label={label}
-                  className="grid size-9 place-items-center rounded-full bg-slate-800 text-slate-300 transition-colors hover:bg-primary hover:text-primary-foreground"
-                >
-                  <Icon className="size-4" />
-                </a>
-              ))}
+              {FOOTER.social.map(({ key, label, href }) => {
+                const Icon = SOCIAL_ICONS[key];
+                return (
+                  <a
+                    key={label}
+                    href={href}
+                    aria-label={label}
+                    className="grid size-9 place-items-center rounded-full bg-slate-800 text-slate-300 transition-colors hover:bg-primary hover:text-primary-foreground"
+                  >
+                    <Icon className="size-4" />
+                  </a>
+                );
+              })}
             </div>
 
             <div className="flex items-center gap-2" aria-label="Accepted payments">
-              {["VISA", "MC", "AMEX", "UPI"].map((p) => (
+              {FOOTER.paymentMethods.map((p) => (
                 <span
                   key={p}
                   className="rounded bg-white px-2 py-1 text-[10px] font-bold text-slate-700"

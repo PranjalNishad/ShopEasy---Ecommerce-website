@@ -13,6 +13,10 @@ import { ProductReviews } from "@/components/product/product-reviews";
 import { ProductCard } from "@/components/product/product-card";
 import { SITE } from "@/config/site";
 import { ROUTES } from "@/constants/routes";
+import { PRODUCT_DETAIL } from "@/constants/product.data";
+
+/** Resolves perk icon names from product.data.ts to lucide components. */
+const PERK_ICONS = { Truck, RotateCcw, ShieldCheck } as const;
 
 interface ProductPageProps {
   params: Promise<{ id: string }>;
@@ -29,7 +33,7 @@ export async function generateMetadata({
 }: ProductPageProps): Promise<Metadata> {
   const { id } = await params;
   const product = await getProductById(Number(id));
-  if (!product) return { title: "Product not found" };
+  if (!product) return { title: PRODUCT_DETAIL.notFoundTitle };
   return {
     title: product.title,
     description: product.description.slice(0, 160),
@@ -40,12 +44,6 @@ export async function generateMetadata({
     },
   };
 }
-
-const PERKS = [
-  { icon: Truck, text: "Free shipping on this item" },
-  { icon: RotateCcw, text: "30-day easy returns" },
-  { icon: ShieldCheck, text: "Secure, encrypted checkout" },
-];
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
@@ -85,9 +83,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
       />
 
       <nav className="mb-6 text-sm text-muted-foreground" aria-label="Breadcrumb">
-        <Link href={ROUTES.home} className="hover:text-primary">Home</Link>
+        <Link href={ROUTES.home} className="hover:text-primary">
+          {PRODUCT_DETAIL.breadcrumb.home}
+        </Link>
         <span className="px-2">/</span>
-        <Link href={ROUTES.products} className="hover:text-primary">Products</Link>
+        <Link href={ROUTES.products} className="hover:text-primary">
+          {PRODUCT_DETAIL.breadcrumb.products}
+        </Link>
         <span className="px-2">/</span>
         <span className="capitalize text-foreground">{product.category}</span>
       </nav>
@@ -116,12 +118,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
 
           <ul className="mt-8 space-y-3 border-t pt-6">
-            {PERKS.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-3 text-sm">
-                <Icon className="size-5 text-primary" />
-                {text}
-              </li>
-            ))}
+            {PRODUCT_DETAIL.perks.map(({ icon, text }) => {
+              const Icon = PERK_ICONS[icon];
+              return (
+                <li key={text} className="flex items-center gap-3 text-sm">
+                  <Icon className="size-5 text-primary" />
+                  {text}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>
@@ -134,7 +139,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       {related.length > 0 && (
         <div className="mt-16">
           <Separator className="mb-8" />
-          <h2 className="mb-6 text-xl font-bold">You may also like</h2>
+          <h2 className="mb-6 text-xl font-bold">{PRODUCT_DETAIL.relatedHeading}</h2>
           <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} />

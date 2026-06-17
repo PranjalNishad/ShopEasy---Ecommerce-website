@@ -14,15 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/constants/routes";
-
-const FIELDS = [
-  { id: "fullName", label: "Full name", type: "text", autoComplete: "name" },
-  { id: "email", label: "Email", type: "email", autoComplete: "email" },
-  { id: "address", label: "Address", type: "text", autoComplete: "street-address" },
-  { id: "city", label: "City", type: "text", autoComplete: "address-level2" },
-  { id: "zip", label: "Postal code", type: "text", autoComplete: "postal-code" },
-  { id: "country", label: "Country", type: "text", autoComplete: "country-name" },
-] as const;
+import { CHECKOUT } from "@/constants/cart.data";
 
 /**
  * Stage A checkout: collects shipping details and places a mock order
@@ -42,11 +34,11 @@ export function CheckoutView() {
   if (items.length === 0) {
     return (
       <EmptyState
-        title="Nothing to check out"
-        description="Your cart is empty. Add a few products first."
+        title={CHECKOUT.empty.title}
+        description={CHECKOUT.empty.description}
         action={
           <Button asChild>
-            <Link href={ROUTES.products}>Browse products</Link>
+            <Link href={ROUTES.products}>{CHECKOUT.empty.cta}</Link>
           </Button>
         }
       />
@@ -57,7 +49,7 @@ export function CheckoutView() {
     e.preventDefault();
 
     if (status !== "authenticated") {
-      toast.info("Please sign in to complete your order.");
+      toast.info(CHECKOUT.signInPrompt);
       router.push(`${ROUTES.login}?callbackUrl=${ROUTES.checkout}`);
       return;
     }
@@ -72,7 +64,7 @@ export function CheckoutView() {
         return;
       }
       clear();
-      toast.success("Order placed successfully!");
+      toast.success(CHECKOUT.orderPlaced);
       router.push(ROUTES.orders);
     } finally {
       setSubmitting(false);
@@ -82,9 +74,9 @@ export function CheckoutView() {
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
       <form onSubmit={onSubmit} className="rounded-xl border bg-card p-6">
-        <h2 className="text-lg font-bold">Shipping details</h2>
+        <h2 className="text-lg font-bold">{CHECKOUT.formTitle}</h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {FIELDS.map((f) => (
+          {CHECKOUT.fields.map((f) => (
             <div key={f.id} className={f.id === "address" ? "sm:col-span-2" : ""}>
               <Label htmlFor={f.id}>{f.label}</Label>
               <Input
@@ -99,7 +91,7 @@ export function CheckoutView() {
           ))}
         </div>
         <Button type="submit" size="lg" className="mt-6 w-full" disabled={submitting}>
-          {submitting ? "Placing order…" : "Place order"}
+          {submitting ? CHECKOUT.submitting : CHECKOUT.submit}
         </Button>
       </form>
 

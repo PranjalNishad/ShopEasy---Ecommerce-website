@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerUser } from "@/server/actions/auth";
 import { ROUTES } from "@/constants/routes";
+import { AUTH_COPY, AUTH_DEMO, type AuthMode } from "@/constants/auth.data";
 
 /** Only allow same-origin relative paths as a post-login redirect target. */
 function safeCallbackUrl(raw: string | null): string {
@@ -20,18 +21,10 @@ function safeCallbackUrl(raw: string | null): string {
   return ROUTES.home;
 }
 
-type Mode = "login" | "register" | "forgot";
-
-const COPY: Record<Mode, { title: string; subtitle: string; cta: string }> = {
-  login: { title: "Welcome back", subtitle: "Sign in to your account", cta: "Sign in" },
-  register: { title: "Create account", subtitle: "Start shopping in minutes", cta: "Create account" },
-  forgot: { title: "Reset password", subtitle: "We'll email you a reset link", cta: "Send reset link" },
-};
-
 const emailEnabled = process.env.NEXT_PUBLIC_AUTH_EMAIL_ENABLED === "true";
 
-export function AuthForm({ mode }: { mode: Mode }) {
-  const copy = COPY[mode];
+export function AuthForm({ mode }: { mode: AuthMode }) {
+  const copy = AUTH_COPY[mode];
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -142,7 +135,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
       {mode === "login" && (
         <p className="mt-4 rounded-lg bg-muted/60 p-3 text-center text-xs text-muted-foreground">
-          Demo: <span className="font-medium">user@shopeasy.com</span> / user1234
+          {AUTH_DEMO.label} <span className="font-medium">{AUTH_DEMO.email}</span> /{" "}
+          {AUTH_DEMO.password}
         </p>
       )}
 

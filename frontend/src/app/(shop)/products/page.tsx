@@ -5,10 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { getProducts } from "@shopeasy/backend/products";
 import { CATEGORIES, getCategory } from "@shopeasy/backend/categories";
 import type { CategoryFilter } from "@shopeasy/backend/types";
+import { PRODUCTS } from "@/constants/products.data";
 
 export const metadata: Metadata = {
-  title: "All Products",
-  description: "Browse the full ShopEasy catalog across every category.",
+  title: PRODUCTS.metaTitle,
+  description: PRODUCTS.metaDescription,
 };
 
 const VALID = new Set(CATEGORIES.map((c) => c.value));
@@ -24,7 +25,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     : "all";
 
   const products = await getProducts({ category, q });
-  const activeLabel = getCategory(category)?.label ?? "All Products";
+  const activeLabel = getCategory(category)?.label ?? PRODUCTS.fallbackLabel;
   const heading = q ? `Results for “${q}”` : activeLabel;
 
   return (
@@ -32,7 +33,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       <header className="mb-6">
         <h1 className="text-2xl font-bold sm:text-3xl">{heading}</h1>
         <p className="mt-1 text-muted-foreground">
-          {q ? `Matching products` : `Explore our ${activeLabel.toLowerCase()}`}
+          {q
+            ? PRODUCTS.matchingSubheading
+            : `${PRODUCTS.exploreSubheadingPrefix} ${activeLabel.toLowerCase()}`}
         </p>
       </header>
 
@@ -40,7 +43,10 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
       <div className="my-6">
         <Badge variant="secondary">
-          {products.length} {products.length === 1 ? "product" : "products"}
+          {products.length}{" "}
+          {products.length === 1
+            ? PRODUCTS.countLabel.singular
+            : PRODUCTS.countLabel.plural}
         </Badge>
       </div>
 
