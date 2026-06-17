@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { ERROR_PAGE } from "@/constants/errors.data";
 
 export default function Error({
   error,
@@ -16,12 +17,10 @@ export default function Error({
 
   return (
     <main className="container-app flex min-h-dvh flex-col items-center justify-center text-center">
-      <h1 className="text-2xl font-bold">Something went wrong</h1>
-      <p className="mt-2 max-w-md text-muted-foreground">
-        An unexpected error occurred. Please try again.
-      </p>
+      <h1 className="text-2xl font-bold">{ERROR_PAGE.title}</h1>
+      <p className="mt-2 max-w-md text-muted-foreground">{ERROR_PAGE.description}</p>
       <Button className="mt-8" onClick={reset}>
-        Try again
+        {ERROR_PAGE.cta}
       </Button>
     </main>
   );

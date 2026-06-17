@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import { SITE } from "@/config/site";
+import { SEO } from "@/constants/meta.data";
 import { Providers } from "@/providers";
 import "./globals.css";
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
     template: `%s · ${SITE.name}`,
   },
   description: SITE.description,
-  keywords: ["ecommerce", "shopping", "electronics", "fashion", "jewelry"],
+  keywords: [...SEO.keywords],
   openGraph: {
     type: "website",
     siteName: SITE.name,

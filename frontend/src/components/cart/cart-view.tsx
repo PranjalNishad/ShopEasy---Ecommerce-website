@@ -9,6 +9,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { ProductCardSkeleton } from "@/components/product/product-card-skeleton";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
+import { CART } from "@/constants/cart.data";
 
 /** Client cart orchestrator: reads the persisted store, renders rows + summary. */
 export function CartView() {
@@ -30,11 +31,11 @@ export function CartView() {
     return (
       <EmptyState
         icon={<ShoppingCart className="size-7" />}
-        title="Your cart is empty"
-        description="Looks like you haven't added anything yet. Let's fix that."
+        title={CART.empty.title}
+        description={CART.empty.description}
         action={
           <Button asChild>
-            <Link href={ROUTES.products}>Continue Shopping</Link>
+            <Link href={ROUTES.products}>{CART.empty.cta}</Link>
           </Button>
         }
       />
@@ -56,9 +57,9 @@ export function CartView() {
       <div className="lg:sticky lg:top-[calc(var(--header-height)+1.5rem)] lg:self-start">
         <CartSummary totals={totals} />
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          or{" "}
+          {CART.continueShopping.prefix}{" "}
           <Link href={ROUTES.products} className="font-medium text-primary hover:underline">
-            continue shopping
+            {CART.continueShopping.label}
           </Link>
         </p>
       </div>

@@ -2,15 +2,16 @@ import Link from "next/link";
 import { Tag, ShoppingBag, Truck, ShieldCheck, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
+import { HERO } from "@/constants/hero.data";
 import { CATEGORIES } from "@shopeasy/backend/categories";
 
-const PERKS = [
-  { icon: Truck, label: "Free Shipping" },
-  { icon: ShieldCheck, label: "Secure Payment" },
-  { icon: RotateCcw, label: "Easy Returns" },
-];
+/** Resolves perk icon names from hero.data.ts to lucide components. */
+const PERK_ICONS = { Truck, ShieldCheck, RotateCcw } as const;
 
-const FLOATING = CATEGORIES.filter((c) => c.value !== "all").slice(0, 3);
+const FLOATING = CATEGORIES.filter((c) => c.value !== "all").slice(
+  0,
+  HERO.floatingCategoryCount,
+);
 
 /** Landing hero: headline, CTAs, perks, floating category quick-picks. */
 export function Hero() {
@@ -19,20 +20,19 @@ export function Hero() {
       <div className="container-app grid items-center gap-10 py-16 md:py-20 lg:grid-cols-2 lg:gap-16">
         <div className="text-center lg:text-left">
           <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium backdrop-blur">
-            <Tag className="size-4" /> Up to 40% off this week
+            <Tag className="size-4" /> {HERO.badge}
           </span>
           <h1 className="mt-5 text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">
-            Find products that match your style
+            {HERO.title}
           </h1>
           <p className="mx-auto mt-5 max-w-lg text-lg text-white/85 lg:mx-0">
-            Discover quality products at unbeatable prices. Shop with confidence
-            and style.
+            {HERO.subtitle}
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
             <Button asChild size="lg" variant="secondary">
-              <Link href={ROUTES.products}>
-                <ShoppingBag className="size-4" /> Shop Now
+              <Link href={HERO.primaryCta.href}>
+                <ShoppingBag className="size-4" /> {HERO.primaryCta.label}
               </Link>
             </Button>
             <Button
@@ -41,19 +41,20 @@ export function Hero() {
               variant="outline"
               className="border-white/40 bg-transparent text-white hover:bg-white/15 hover:text-white"
             >
-              <Link href={`${ROUTES.products}?category=electronics`}>
-                Browse Categories
-              </Link>
+              <Link href={HERO.secondaryCta.href}>{HERO.secondaryCta.label}</Link>
             </Button>
           </div>
 
           <ul className="mt-10 flex flex-wrap justify-center gap-x-6 gap-y-3 lg:justify-start">
-            {PERKS.map(({ icon: Icon, label }) => (
-              <li key={label} className="flex items-center gap-2 text-sm text-white/90">
-                <Icon className="size-4" />
-                {label}
-              </li>
-            ))}
+            {HERO.perks.map(({ icon, label }) => {
+              const Icon = PERK_ICONS[icon];
+              return (
+                <li key={label} className="flex items-center gap-2 text-sm text-white/90">
+                  <Icon className="size-4" />
+                  {label}
+                </li>
+              );
+            })}
           </ul>
         </div>
 
