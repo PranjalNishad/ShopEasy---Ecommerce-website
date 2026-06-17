@@ -15,15 +15,32 @@ export const FOOTER = {
   columns: [
     {
       title: "About",
-      links: ["Contact Us", "About Us", "Careers", "Stories", "Press"],
+      links: [
+        { label: "Contact Us", href: "/contact" },
+        { label: "About Us", href: "/about" },
+        { label: "Careers", href: "/careers" },
+        { label: "Stories", href: "/stories" },
+        { label: "Press", href: "/press" },
+      ],
     },
     {
       title: "Help",
-      links: ["Payments", "Shipping", "Cancellation & Returns", "FAQ"],
+      links: [
+        { label: "Payments", href: "/payments" },
+        { label: "Shipping", href: "/shipping" },
+        { label: "Cancellation & Returns", href: "/cancellation-returns" },
+        { label: "FAQ", href: "/faq" },
+      ],
     },
     {
       title: "Policy",
-      links: ["Return Policy", "Terms of Use", "Security", "Privacy", "Sitemap"],
+      links: [
+        { label: "Return Policy", href: "/return-policy" },
+        { label: "Terms of Use", href: "/terms" },
+        { label: "Security", href: "/security" },
+        { label: "Privacy", href: "/privacy" },
+        { label: "Sitemap", href: "/sitemap.xml" },
+      ],
     },
   ],
   /** `key` selects the inline brand glyph; `href` is the profile URL. */
