@@ -108,10 +108,13 @@ export function Footer() {
               </h3>
               <ul className="space-y-2.5 text-sm">
                 {col.links.map((link) => (
-                  <li key={link}>
-                    <a href="#" className="text-slate-400 transition-colors hover:text-white">
-                      {link}
-                    </a>
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="text-slate-400 transition-colors hover:text-white"
+                    >
+                      {link.label}
+                    </Link>
                   </li>
                 ))}
               </ul>
